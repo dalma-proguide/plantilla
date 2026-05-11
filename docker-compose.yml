@@ -1,0 +1,32 @@
+services:
+
+  # ── LLM inference ──────────────────────────────────────────────
+  vllm:
+    build:
+      context: docker/vllm
+    image: example-vllm
+    container_name: example-vllm
+    restart: unless-stopped
+    runtime: nvidia                       # requires nvidia-container-toolkit on host
+    environment:
+      MODEL_NAME:               ${MODEL_NAME:-Qwen/Qwen2.5-7B-Instruct-AWQ}
+      HF_TOKEN:                 ${HF_TOKEN:-}
+      NVIDIA_VISIBLE_DEVICES:   ${NVIDIA_VISIBLE_DEVICES:-all}
+      GPU_MEMORY_UTILIZATION:   ${GPU_MEMORY_UTILIZATION:-0.90}
+      MAX_MODEL_LEN:            ${MAX_MODEL_LEN:-4096}
+      TENSOR_PARALLEL_SIZE:     ${TENSOR_PARALLEL_SIZE:-1}
+      MAX_NUM_SEQS:             ${MAX_NUM_SEQS:-256}
+      # QUANTIZATION: awq       # uncomment if loading a non-AWQ checkpoint
+      # ENABLE_CHUNKED_PREFILL: "true"
+    volumes:
+      - ${MODELS_PATH:-./models}:/models  # weights persist on host, survives container rebuild
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 10
+      start_period: 180s                  # allow time for first-run download + model load
+
+volumes: {}

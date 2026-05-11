@@ -1,0 +1,5 @@
+.env
+data/results/*
+src/data/*
+src/__pycache__/*
+outputs/*

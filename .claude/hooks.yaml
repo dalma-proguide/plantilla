@@ -1,0 +1,18 @@
+hooks:
+  PreToolUse:
+    - name: "block-sensitive-access"
+      command: |
+        #!/bin/bash
+        PROTECTED="\.env|data/|\.claude/settings\.json|\.claude/hooks\.yaml|CLAUDE\.md"
+
+        # Block Bash commands touching protected paths
+        if [[ "$TOOL_NAME" == "Bash" && "$TOOL_ARGS" =~ $PROTECTED ]]; then
+          echo "error: Access to protected file not permitted"
+          exit 2
+        fi
+
+        # Block Edit/Write tools on protected files
+        if [[ "$TOOL_NAME" =~ ^(Edit|Write)$ && "$TOOL_ARGS" =~ $PROTECTED ]]; then
+          echo "error: Editing protected config files is not permitted"
+          exit 2
+        fi
